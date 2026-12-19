@@ -41,8 +41,59 @@ test:
 run *ARGS:
     cargo run -- {{ARGS}}
 
-# Format, lint, typecheck, and test
-all: format lint typecheck test
+# Format-check, lint, typecheck, and test
+all: format-check lint typecheck test
+
+# Run local CI parity checks for the current OS (override via LOCAL_CI_OS_OVERRIDE=Linux|Darwin; pass --dry-run to preview)
+[group('workflow')]
+[positional-arguments]
+ci-local *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dry_run=0
+    for arg in "$@"; do
+        case "$arg" in
+            --dry-run) dry_run=1 ;;
+            *) echo "Unknown option for ci-local: $arg (supported: --dry-run)" >&2; exit 2 ;;
+        esac
+    done
+    raw_os="${LOCAL_CI_OS_OVERRIDE:-$(uname -s)}"
+    case "$raw_os" in
+        Darwin|darwin|macOS|macos) target_os="macos" ;;
+        Linux|linux)               target_os="linux" ;;
+        *) echo "Unsupported OS for ci-local: ${raw_os}" >&2; exit 1 ;;
+    esac
+    if [ "$dry_run" -eq 0 ]; then
+        command -v cargo >/dev/null 2>&1 || { echo "Missing prerequisite: cargo (https://rustup.rs)" >&2; exit 1; }
+        cargo fmt --version >/dev/null 2>&1 || { echo "Missing prerequisite: rustfmt (rustup component add rustfmt)" >&2; exit 1; }
+        cargo clippy --version >/dev/null 2>&1 || { echo "Missing prerequisite: clippy (rustup component add clippy)" >&2; exit 1; }
+    fi
+    echo "[ci-local] target_os=${target_os}"
+    if [ "$target_os" = "macos" ]; then
+        echo "[ci-local] SKIP (Linux-only): build-release"
+        steps=(
+            "just format-check"
+            "just lint"
+            "just typecheck"
+            "just test"
+        )
+    else
+        steps=(
+            "just format-check"
+            "just lint"
+            "just typecheck"
+            "just test"
+            "just build-release"
+        )
+    fi
+    for cmd in "${steps[@]}"; do
+        if [ "$dry_run" -eq 1 ]; then
+            echo "[dry-run] $cmd"
+        else
+            echo "==> $cmd"
+            $cmd
+        fi
+    done
 
 # Install the release binary to ~/.cargo/bin via cargo
 install:
