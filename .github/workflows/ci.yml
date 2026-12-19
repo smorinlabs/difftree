@@ -60,7 +60,9 @@ jobs:
 
     # 6. Run the tests (if any are defined)
     - name: Run tests
-      run: just test --verbose
+      env:
+        CARGO_TERM_VERBOSE: "true"
+      run: just test
 
     # 7. Build in release mode (LTO, codegen-units = 1, panic = "abort") on
     #    Linux only. release-binaries.yml builds every shipped target, but only
@@ -69,4 +71,6 @@ jobs:
     #    LTO link is the slowest step and Windows sets the wall-clock.
     - name: Build
       if: runner.os == 'Linux'
-      run: just build-release --verbose
+      env:
+        CARGO_TERM_VERBOSE: "true"
+      run: just build-release

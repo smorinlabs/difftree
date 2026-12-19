@@ -14,8 +14,8 @@ build:
     cargo build
 
 # Build (release)
-build-release *options:
-    cargo build --release {{options}}
+build-release:
+    cargo build --release
 
 # Format the code
 format:
@@ -34,8 +34,8 @@ typecheck:
     cargo check
 
 # Run the test suite
-test *options:
-    cargo test {{options}}
+test:
+    cargo test
 
 # Run the binary, forwarding any arguments: `just run -aG .`
 run *ARGS:
