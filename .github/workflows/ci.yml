@@ -45,24 +45,28 @@ jobs:
     - name: Cache cargo dependencies
       uses: Swatinem/rust-cache@v2
 
-    # 3. Check that the code is formatted correctly
-    - name: Check formatting
-      run: cargo fmt -- --check
+    # 3. Install just task runner
+    - name: Install just
+      uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
 
-    # 4. Run Clippy to check for common mistakes and enforce idiomatic Rust
+    # 4. Check that the code is formatted correctly
+    - name: Check formatting
+      run: just format-check
+
+    # 5. Run Clippy to check for common mistakes and enforce idiomatic Rust
     #    The `-D warnings` flag treats all warnings as errors, failing the build.
     - name: Run Clippy
-      run: cargo clippy -- -D warnings
+      run: just lint
 
-    # 5. Run the tests (if any are defined)
+    # 6. Run the tests (if any are defined)
     - name: Run tests
-      run: cargo test --verbose
+      run: just test --verbose
 
-    # 6. Build in release mode (LTO, codegen-units = 1, panic = "abort") on
+    # 7. Build in release mode (LTO, codegen-units = 1, panic = "abort") on
     #    Linux only. release-binaries.yml builds every shipped target, but only
     #    after a release is published, so this is the one pre-merge check of
     #    the release profile. It is skipped on macOS and Windows because the
     #    LTO link is the slowest step and Windows sets the wall-clock.
     - name: Build
       if: runner.os == 'Linux'
-      run: cargo build --release --verbose
+      run: just build-release --verbose
