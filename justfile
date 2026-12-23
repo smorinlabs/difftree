@@ -17,6 +17,13 @@ build:
 build-release:
     cargo build --release
 
+# Remove difftree's own build output in every profile; compiled third-party packages stay
+clean:
+    cargo clean -p difftree
+    cargo clean -p difftree --release
+    cargo clean -p difftree --profile debugging
+    cargo clean -p difftree --profile profiling
+
 # Format the code
 format:
     cargo fmt

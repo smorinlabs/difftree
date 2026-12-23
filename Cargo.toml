@@ -34,6 +34,29 @@ tempfile = "3.10"
 # Exclude the examples directory from being treated as a workspace member
 exclude = ["examples/sample-directory"]
 
+# Everyday builds leave out debug info: `target/` is about a third smaller, and a panic still names
+# its file and line.
+[profile.dev]
+debug = 0
+
+# For a debugger: `cargo build --profile debugging`. Dependencies stay without debug info.
+[profile.debugging]
+inherits = "dev"
+debug = "full"
+split-debuginfo = "packed"
+
+[profile.debugging.package."*"]
+debug = false
+
+# For a profiler: `cargo build --profile profiling`. Optimized like a release, but keeps the
+# function names and line numbers that a release strips, and skips the slow link-time step.
+[profile.profiling]
+inherits = "release"
+debug = "line-tables-only"
+strip = false
+lto = "off"
+split-debuginfo = "packed"
+
 [profile.release]
 strip = true
 lto = true

@@ -120,10 +120,12 @@ jobs:
           # the default ref would be main, not the released commit).
           ref: ${{ inputs.tag || github.event.release.tag_name }}
 
+      # Installs the version pinned in rust-toolchain.toml. A backfill of a tag from before the pin
+      # uses the runner's own Rust.
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
+        run: |
+          rustup toolchain install --no-self-update
+          rustup target add ${{ matrix.target }}
 
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }}
