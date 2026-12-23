@@ -53,3 +53,22 @@ without dropping coverage or changing the three required check names.
 - [x] [P03-TS02] CI green on all three legs; cold and warm timings recorded
       (cold 82 s, warm 40 s wall vs 157 s baseline median — see PR #19)
 - [x] [P03-T02] Open PR to `smorinlabs/difftree` — #19
+
+## [~] Project P04: smaller builds and a pinned Rust version (build, no crate change)
+**Goal**: Keep `target/` small in everyday work, and compile with the same Rust version everywhere.
+- Everyday builds carry no debug info. `debugging` and `profiling` add it back on request.
+- `rust-toolchain.toml` pins Rust 1.100.1. The `release` profile is unchanged.
+- `just clean` removes difftree's own output and keeps compiled third-party packages.
+
+**Out of Scope**
+- Pinning Rust in `flake.nix`, which takes the current stable version from fenix
+
+### Tests & Tasks
+- [x] [P04-T01] Add the `dev`, `debugging`, and `profiling` profiles
+- [x] [P04-T02] Pin Rust, and install the pinned version and its target in `release-binaries.yml`
+- [x] [P04-T03] Add `just clean`
+- [x] [P04-TS01] `just all` passes on the pinned version
+- [x] [P04-TS02] `profiling` and `debugging` builds have symbols; the `release` build is still stripped
+- [x] [P04-TS03] The release install commands work with no Rust installed, with and without the pin
+- [x] [P04-TS04] After `just clean`, a build recompiles difftree and reuses third-party packages
+- [ ] [P04-T04] Open PR to `smorinlabs/difftree`
